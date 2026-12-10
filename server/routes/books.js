@@ -37,21 +37,34 @@ router.post("/", async (req, res) => {
         return res.status(400).json({ message: "현재 쪽수는 0 이상, 총 쪽수 이하의 정수여야 합니다." });
     }
 
-    // 3. 목표일 검사 (선택값이므로 값이 들어왔을 때만 날짜 형식 확인)
+    // 3. 목표일 검사 (선택값이므로 값이 들어왔을 때만 YYYY-MM-DD 형식과 실제 날짜 확인)
     let parsedDueDate = null;
     if (dueDate !== undefined && dueDate !== null && dueDate !== "") {
-        parsedDueDate = new Date(dueDate);
-        if (Number.isNaN(parsedDueDate.getTime())) {
-            return res.status(400).json({ message: "dueDate 형식이 올바르지 않습니다." });
+        if (typeof dueDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+            return res.status(400).json({ message: "dueDate는 YYYY-MM-DD 형식이어야 합니다." });
+        }
+
+        const [year, month, day] = dueDate.split("-").map(Number);
+        parsedDueDate = new Date(Date.UTC(year, month - 1, day));
+
+        // 2026-02-31처럼 달력에 없는 날짜가 자동 보정된 경우 차단
+        const isSameDate =
+            parsedDueDate.getUTCFullYear() === year &&
+            parsedDueDate.getUTCMonth() === month - 1 &&
+            parsedDueDate.getUTCDate() === day;
+
+        if (!isSameDate) {
+            return res.status(400).json({ message: "존재하지 않는 날짜입니다." });
         }
     }
+
     try {
         // 사용자 존재 여부 확인
         const user = await prisma.user.findUnique({
             where: { id: trimmedUserId },
         });
         if (!user) {
-            return res.status(404).json({ message: "404 the new era era"});
+            return res.status(404).json({ message: "사용자를 찾을 수 없습니다." });
         }
 
         // 공통 book 조회 (없으면 새로 생성)
@@ -69,6 +82,13 @@ router.post("/", async (req, res) => {
                 totalPage,
             },
         });
+
+        // nowPage가 totalPage를 넘는지 검사
+        if (nowPage > book.totalPage) {
+            return res.status(400).json({
+                message: `현재 쪽수는 책의 총 쪽수(${book.totalPage})를 초과할 수 없습니다.`
+            })
+        }
 
         // 사용자 서재(UserBook)에 등록
         const userBook = await prisma.userBook.create({
@@ -96,7 +116,7 @@ router.post("/", async (req, res) => {
 
         console.error("책 등록 오류:", error);
         return res.status(500).json({
-            message: "서버 접속에서 오류가 발생했습니다.",
+            message: "책 등록 중 서버 오류가 발생했습니다.",
         });
     }
 
