@@ -70,9 +70,10 @@ router.post("/", async (req, res) => {
         // 공통 book 조회 (없으면 새로 생성)
         const book = await prisma.book.upsert({
             where: {
-                title_author: {
+                title_author_totalPage: {
                     title: trimmedTitle,
                     author: trimmedAuthor,
+                    totalPage,
                 },
             },
             update: {}, // 이미 등록된 책이면 기존 공통 정보 유지

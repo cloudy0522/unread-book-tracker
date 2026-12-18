@@ -32,7 +32,7 @@ model Book {
   createdAt       DateTime  @db.Date @default(now())    // 추가한 날짜
 
   userBooks UserBook[]
-  @@unique([title, author])
+  @@unique([title, author, totalPage])
 }
 
 
