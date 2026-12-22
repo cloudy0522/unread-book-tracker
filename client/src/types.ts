@@ -1,21 +1,42 @@
-export type Book = {
+export type Gender = "male" | "female" | "other";
+
+export type User = {
+  id: string;
+  username: string;
+  name: string;
+  gender: Gender | null;
+  age: number | null;
+  dailyCapacity: number;
+  createdAt: string;
+};
+
+export type ReadingStatus = "unread" | "reading" | "finished" | "abandoned";
+
+export type UserBook = {
+  id: string;
+  bookId: string;
   title: string;
   author: string;
-  id: string;
-  coverUrl?: string;
-  totalPages: number;
-  currentPage: number;
-  readingStatus: string; //reading, abandoned, (unread, finished <- 쪽수 보면 알 수 있긴 함...)
-  acquiredDate?: Date; //대출/구매/등록 날짜
-  dueDate?: Date; //대출 도서 반납기한
-  lastReadDate?: Date; //마지막으로 읽은 날짜
-  rate?: number;
+  coverUrl: string;
+  totalPage: number;
+  nowPage: number;
+  progressPercent: number;
+  readingStatus: ReadingStatus;
+  isFinished: boolean;
+  isBorrowed: boolean;
+  dueDate: string | null; // YYYY-MM-DD
+  dDay: number | null;    // >0: days left (D-N), 0: D-Day, <0: overdue (D+N)
+  isAbandoned: boolean;
+  rate: number | null;    // 0..10 (half-star scale = rate / 2)
+  createdAt: string;
+  lastReadAt: string | null;
 };
 
 export type Goal = {
   id: string;
-  book: Book;
+  userBookId: string;
   fromPage: number;
   toPage: number;
-  done: boolean;
+  isDone: boolean;
+  book: UserBook;
 };

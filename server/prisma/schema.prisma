@@ -16,7 +16,12 @@ datasource db {
 
 model User {
   id              String    @id @default(uuid())
-  dailyCapacity   Int                                   // 일일 책 읽기 용량
+  username        String    @unique
+  passwordHash    String
+  name            String
+  gender          String?
+  age             Int?
+  dailyCapacity   Int       @default(30)                // 일일 책 읽기 용량
   createdAt       DateTime  @db.Date @default(now())    // 유저 생성 날짜
 
   userBooks UserBook[]
@@ -28,6 +33,7 @@ model Book {
 
   title           String                                // 책 제목
   author          String                                // 저자
+  coverUrl        String?
   totalPage       Int                                   // 총 쪽수
   createdAt       DateTime  @db.Date @default(now())    // 추가한 날짜
 
@@ -47,6 +53,8 @@ model UserBook {
   createdAt       DateTime  @db.Date @default(now())    // 추가한 날짜
   dueDate         DateTime? @db.Date                    // 언제까지 읽을지 날짜
   lastReadAt      DateTime?                             // 마지막 읽은 날짜와 "시각"
+  isBorrowed      Boolean   @default(false)
+  rate            Int?
   isAbandoned     Boolean   @default(false)             // 읽기 포기 여부
 
   dailyGoals DailyGoal[]

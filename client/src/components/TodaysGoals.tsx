@@ -1,101 +1,68 @@
-import {
-  Button,
-  Card,
-  Group,
-  Stack,
-  Text,
-  Title,
-  Progress,
-  Anchor,
-} from "@mantine/core";
-import type { Book, Goal } from "../types";
-import { mockGoals } from "../pages/MainPage";
+import { Button, Group, Paper, Progress, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { Link } from "react-router";
+import type { Goal } from "../types";
+import { formatPageProgress } from "../utils/bookFormat";
+import { BookBadges } from "./BookDisplay";
 
-export default function TodaysGoals() {
-  // todo: 숫자가 이상할 경우(책 전체 쪽수보다 많다던가... ) 처리
-  const goals = mockGoals; //서버에서 가져오기
-  const onToggle = (goal: Goal) => {
-    //목표 완료 버튼을 눌렀을 때 서버에 반영
-  };
-  const doneCount = goals.filter((g) => g.done).length;
-  const totalPages = goals.reduce(
-    (sum, goal) => sum + (goal.toPage - goal.fromPage + 1),
-    0,
-  );
-  const readPages = goals.reduce(
-    (sum, goal) => sum + (goal.book.currentPage - goal.fromPage + 1),
-    0,
-  );
-  const head = (
-    <Stack>
-      <Group justify="space-between" px="sm">
-        <Title order={2} size="h3">
-          오늘의 독서 목표
-        </Title>
-        {goals.length > 0 && <Text size="lg">총 {totalPages} 쪽 읽기</Text>}
-      </Group>
-      {goals.length > 0 && (
-        <Progress.Root size="50">
-          <Progress.Section value={(readPages / totalPages) * 100} color="cyan">
-            <Progress.Label>
-              {goals.length === doneCount ? "목표 달성!" : `${readPages} 쪽`}
-            </Progress.Label>
-          </Progress.Section>
-        </Progress.Root>
-      )}
-    </Stack>
-  );
+type Props = {
+  goals: Goal[];
+  loading: boolean;
+  togglingId: string | null;
+  recalculating: boolean;
+  onToggle: (id: string) => void;
+  onRecalculate: () => void;
+};
+
+export default function TodaysGoals({ goals, loading, togglingId, recalculating, onToggle, onRecalculate }: Props) {
+  let total = 0;
+  let read = 0;
+  for (const goal of goals) {
+    const pages = Math.max(0, goal.toPage - goal.fromPage);
+    if (!Number.isFinite(pages)) continue;
+    const progress = goal.book.nowPage - goal.fromPage;
+    total += pages;
+    read += goal.isDone ? pages : Math.min(pages, Math.max(0, progress || 0));
+  }
+  const percent = total > 0 ? Math.min(100, (read / total) * 100) : 0;
+  if (loading) return <Skeleton height={180} />;
+
   return (
-    <Stack component="section" gap="md" px="xl">
-      {head}
-      {goals.length === 0 ? (
-        <Card withBorder padding="lg">
-          <Text c="dimmed" ta="center">
-            오늘은 목표가 없습니다. 책을 등록하고 계획을 세워 보세요.
-          </Text>
-        </Card>
-      ) : (
-        goals.map((goal) => {
-          return (
-            <Card key={goal.id} withBorder opacity={goal.done ? 0.6 : 1}>
-              <Group justify="space-between" wrap="nowrap">
-                <div style={{ minWidth: 0, justifyContent: "flex-start" }}>
-                  <Anchor
-                    href={`/books/${goal.book.id}`}
-                    w="100%"
-                    underline="never"
-                    c="inherit"
-                  >
-                    <Group wrap="nowrap">
-                      <Text fw={700} size="lg" truncate="end">
-                        {goal.book.title}
-                      </Text>
-                      <Text
-                        size="sm"
-                        truncate="end"
-                        style={{ flexShrink: 0, maxWidth: "40%" }}
-                      >
-                        / {goal.book.author}
-                      </Text>
-                    </Group>
-                  </Anchor>
-                  <Text ta="left">
-                    {goal.fromPage}~{goal.toPage}쪽
-                  </Text>
-                </div>
-                <Button
-                  color={goal.done ? "gray" : "cyan"}
-                  onClick={() => onToggle(goal)}
-                  aria-pressed={goal.done}
-                  flex="none"
-                >
-                  {goal.done ? "완료됨 " : "완료"}
-                </Button>
-              </Group>
-            </Card>
-          );
-        })
-      )}
-    </Stack>
+    <Paper component="section" className="goals" p="lg" withBorder>
+      <div className="goal-summary">
+        <Stack gap="sm" flex={1}>
+          <Group justify="space-between" gap="xs">
+            <Title order={2} size="h3">오늘의 독서 목표</Title>
+            <Button variant="default" size="xs" onClick={onRecalculate}
+              loading={recalculating} disabled={!!togglingId}>목표 다시 계산</Button>
+          </Group>
+          <Group justify="space-between" align="baseline">
+            <Text size="sm"><strong>{read}쪽</strong> / 총 {total}쪽</Text>
+            <Text size="sm" fw={600}>{total > 0 && read === total ? "목표 달성!" : Math.floor(percent) + "%"}</Text>
+          </Group>
+          <Progress value={percent} size="lg" aria-label="오늘의 목표 진행률" />
+        </Stack>
+      </div>
+      <Stack gap="xs">
+        {goals.length === 0 && <Text size="sm" c="dimmed">오늘은 목표가 없어요. 읽을 책을 등록하고 목표를 다시 계산해 보세요.</Text>}
+        {goals.map(({ id, book, fromPage, toPage, isDone }) => (
+          <Paper key={id} className="goal-card" withBorder>
+            <Link to={`/books/${book.id}`} className="goal-link">
+              <div>
+                <Group gap="xs">
+                  <Text fw={700} className="break">{book.title}</Text>
+                  <Text c="dimmed" size="sm" className="break">{book.author}</Text>
+                  <BookBadges book={book} compact />
+                </Group>
+                <Text size="sm" c="dimmed" mt={4}>{formatPageProgress(book.nowPage, book.totalPage, book.progressPercent)}</Text>
+              </div>
+              <Text size="sm" fw={700}>{fromPage}~{toPage}쪽</Text>
+            </Link>
+            <Button variant={isDone ? "light" : "filled"} color={isDone ? "gray" : "orange"}
+              loading={togglingId === id} disabled={recalculating || (!!togglingId && togglingId !== id)}
+              onClick={() => onToggle(id)} aria-pressed={isDone}>{isDone ? "완료됨" : "완료"}</Button>
+          </Paper>
+        ))}
+      </Stack>
+    </Paper>
   );
 }
