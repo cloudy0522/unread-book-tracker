@@ -1,10 +1,12 @@
 import express from "express";
 import booksRouter from "./routes/books.js";
+import goalsRouter from "./routes/goals.js";
 
 const app = express();
 
 app.use(express.json());
 app.use("/api/books", booksRouter);
+app.use("/api/goals", goalsRouter);
 
 // 이상한 경로로 요청이 올 때
 app.use((req, res) => {
