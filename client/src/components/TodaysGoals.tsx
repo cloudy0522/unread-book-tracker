@@ -8,13 +8,13 @@ import {
   Progress,
   Anchor,
 } from "@mantine/core";
-import type { Book, Goal } from "../types";
+import type { Goal } from "../types";
 import { mockGoals } from "../pages/MainPage";
 import { useEffect, useState } from "react";
 
 const getGoals = async () => {
   const params = new URLSearchParams({ userId: String("1234") }); //임시
-  const res = await fetch(`/goals?${params}`).then((res) => res.json()).then((data) => data.goals);
+  const res = await fetch(`/goals/today?${params}`).then((res) => res.json()).then((data) => data.goals);
   return res;
 };
 
@@ -30,7 +30,7 @@ export default function TodaysGoals() {
   
   const onToggle = (goal: Goal) => {
     //목표 완료 버튼을 눌렀을 때 서버에 반영
-    fetch(`/goal/${goal.id}`, {
+    fetch(`/goals/${goal.id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
