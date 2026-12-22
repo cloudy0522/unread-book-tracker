@@ -2,6 +2,7 @@ import {
   AspectRatio,
   Button,
   Card,
+  Center,
   Group,
   Image,
   NativeSelect,
@@ -13,23 +14,23 @@ import {
   Title,
 } from "@mantine/core";
 import { Link } from "react-router";
-import type { Book } from "../types";
+import type { UserBook } from "../types";
 import { useState } from "react";
 import defaultImage from "../assets/c.png";
 
-const readingStatusFilter = (book: Book, filter: string) => {
+const readingStatusFilter = (userBook: UserBook, filter: string) => {
   if (filter === "reading")
-    return book.currentPage > 0 && book.currentPage < book.totalPages;
-  if (filter === "unread") return book.currentPage === 0;
-  if (filter === "abandoned") return book.readingStatus === "abandoned";
-  if (filter === "finished") return book.currentPage === book.totalPages;
+    return userBook.nowPage > 0 && userBook.nowPage < userBook.book.totalPage;
+  if (filter === "unread") return userBook.nowPage === 0;
+  if (filter === "abandoned") return userBook.isAbandoned === true;
+  if (filter === "finished") return userBook.nowPage === userBook.book.totalPage;
   return true;
 };
 
-export default function MyLibrary({ books }: { books: Book[] }) {
+export default function MyLibrary({ userBooks }: { userBooks: UserBook[] }) {
   const [filter, setFilter] = useState<string>("all"); //필터링
   const [sortKey, setSortKey] = useState<string>("dueDate"); //정렬
-  const filteredBooks = books.filter((book) =>
+  const filteredBooks = userBooks.filter((book) =>
     readingStatusFilter(book, filter),
   );
   return (
@@ -54,7 +55,7 @@ export default function MyLibrary({ books }: { books: Book[] }) {
         </Group>
       </Group>
       <div style={{ justifyContent: "center", alignContent: "center" }}>
-        {books.length === 0 ? (
+        {userBooks.length === 0 ? (
           <Text c="dimmed" ta={"center"}>
             아직 등록된 책이 없어요.
           </Text>
@@ -79,7 +80,7 @@ export default function MyLibrary({ books }: { books: Book[] }) {
                   withBorder
                 >
                   <Card.Section>
-                    <AspectRatio ratio={5 / 4}>
+                    {/* <AspectRatio ratio={5 / 4}>
                       {book.coverUrl ? (
                         <Image
                           h={480}
@@ -91,15 +92,15 @@ export default function MyLibrary({ books }: { books: Book[] }) {
                       ) : (
                         <Image src={defaultImage} />
                       )}
-                    </AspectRatio>
+                    </AspectRatio> */}
                   </Card.Section>
                   <Stack gap="8" mt="xs">
                     <div>
                       <Text ta="left" fw={500} size="lg" truncate="end">
-                        {book.title}
+                        {book.book.title}
                       </Text>
                       <Text ta="left" c="dimmed" truncate="end">
-                        {book.author}
+                        {book.book.author}
                       </Text>
                     </div>
                     <Text c="dimmed">
@@ -109,15 +110,10 @@ export default function MyLibrary({ books }: { books: Book[] }) {
                       size="lg"
                       color="cyan"
                       value={
-                        (book.totalPages
-                          ? book.currentPage / book.totalPages
+                        (book.book.totalPage
+                          ? book.nowPage / book.book.totalPage
                           : 0) * 100
                       }
-                    />
-                    <Rating
-                      value={book.rate ? book.rate / 2 : 0}
-                      fractions={2}
-                      readOnly
                     />
                   </Stack>
                 </Card>

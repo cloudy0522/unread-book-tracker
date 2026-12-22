@@ -1,61 +1,70 @@
 import { useState } from "react";
 import { Container, Stack, Title } from "@mantine/core";
 import TodaysGoals from "../components/TodaysGoals";
-import type { Book, Goal } from "../types";
+import type { UserBook, Goal } from "../types";
 import MyLibrary from "../components/MyLibrary";
 
 // 백엔드(Express) API가 준비되면 이 파일 대신 fetch로 교체합니다.
-export const mockBooks: Book[] = [
+export const mockBooks: UserBook[] = [
   {
     id: "1",
-    title: "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    author: "aaaaaaaaaaaaaaaaaaaa",
-    totalPages: 584,
-    currentPage: 120,
-    coverUrl: "",
-    readingStatus: "",
+    book: {
+      id: "1",
+      title: "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      author: "aaaaaaaaaaaaaaaaaaaa",
+      totalPage: 584,
+    },
+    isAbandoned: false,
+    nowPage: 120,
+
     dueDate: new Date("2026-12-31"),
   },
   {
     id: "2",
-    title: "bbbbbbbbbbbbbbbbbbbbㄱㄱㄱㄱㄱㄱㄱ",
-    author: "bbbbㅎㅎㅎㅎㅎㅎㅎ",
-    totalPages: 248,
-    currentPage: 140,
-    coverUrl: "",
-    readingStatus: "",
-    acquiredDate: undefined,
+    book: {
+      id: "2",
+      title: "asdf",
+      author: "asdf",
+      totalPage: 248,
+    },
+    isAbandoned: false,
+    nowPage: 140,
+    createdAt: undefined,
   },
   {
     id: "3",
-    title: "cccc",
-    author: "cccc",
-    totalPages: 632,
-    currentPage: 0,
-    coverUrl: "",
-    readingStatus: "",
-    acquiredDate: undefined,
+    book: {
+      id: "3",
+      title: "ffffff",
+      author: "fffff",
+      totalPage: 52,
+    },
+    isAbandoned: false,
+    nowPage: 0,
+
+    createdAt: undefined,
   },
   {
     id: "4",
-    title: "dddd",
-    author: "dddd",
-    totalPages: 720,
-    currentPage: 720,
-    coverUrl: "",
-    readingStatus: "",
-    acquiredDate: undefined,
-    rate: 10,
+    book: {
+      id: "4",
+      title: "eeeee",
+      author: "eeee",
+      totalPage: 720,
+    },
+    isAbandoned: false,
+    nowPage: 720,
+    createdAt: undefined,
   },
 ];
 
 export const mockGoals: Goal[] = [
   {
     id: "1",
-    book: mockBooks[1],
+    userBook: mockBooks[1],
     fromPage: 100,
     toPage: 200,
-    done: false,
+    isDone: false,
   },
 ];
 
@@ -68,7 +77,7 @@ export default function MainPage() {
         </Title>
         <Container w="100%" px="xl">
           <TodaysGoals />
-          <MyLibrary books={mockBooks} />
+          <MyLibrary userBooks={mockBooks} />
         </Container>
       </Stack>
     </>

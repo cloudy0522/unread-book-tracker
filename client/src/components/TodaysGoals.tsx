@@ -10,20 +10,49 @@ import {
 } from "@mantine/core";
 import type { Book, Goal } from "../types";
 import { mockGoals } from "../pages/MainPage";
+import { useEffect, useState } from "react";
+
+const getGoals = async () => {
+  const params = new URLSearchParams({ userId: String("1234") }); //임시
+  const res = await fetch(`/goals?${params}`).then((res) => res.json()).then((data) => data.goals);
+  return res;
+};
 
 export default function TodaysGoals() {
   // todo: 숫자가 이상할 경우(책 전체 쪽수보다 많다던가... ) 처리
-  const goals = mockGoals; //서버에서 가져오기
+  const [goals, setGoals] = useState<Goal[]>([]);
+
+  useEffect(() => {
+    getGoals()
+      .then(setGoals)
+      .catch((error) => console.error("Error:", error));
+  }, []);
+  
   const onToggle = (goal: Goal) => {
     //목표 완료 버튼을 눌렀을 때 서버에 반영
+    fetch(`/goal/${goal.id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        isDone: !goal.isDone,
+      }),
+    })
+      .then((res) => res.json())
+      .catch((error) => {
+        console.error("Error:", error);
+      });
   };
-  const doneCount = goals.filter((g) => g.done).length;
+
+
+  const doneCount = goals.filter((g) => g.isDone).length;
   const totalPages = goals.reduce(
     (sum, goal) => sum + (goal.toPage - goal.fromPage + 1),
     0,
   );
   const readPages = goals.reduce(
-    (sum, goal) => sum + (goal.book.currentPage - goal.fromPage + 1),
+    (sum, goal) => sum + (goal.userBook.nowPage - goal.fromPage + 1),
     0,
   );
   const head = (
@@ -57,25 +86,25 @@ export default function TodaysGoals() {
       ) : (
         goals.map((goal) => {
           return (
-            <Card key={goal.id} withBorder opacity={goal.done ? 0.6 : 1}>
+            <Card key={goal.id} withBorder opacity={goal.isDone ? 0.6 : 1}>
               <Group justify="space-between" wrap="nowrap">
                 <div style={{ minWidth: 0, justifyContent: "flex-start" }}>
                   <Anchor
-                    href={`/books/${goal.book.id}`}
+                    href={`/books/${goal.userBook.id}`}
                     w="100%"
                     underline="never"
                     c="inherit"
                   >
                     <Group wrap="nowrap">
                       <Text fw={700} size="lg" truncate="end">
-                        {goal.book.title}
+                        {goal.userBook.book.title}
                       </Text>
                       <Text
                         size="sm"
                         truncate="end"
                         style={{ flexShrink: 0, maxWidth: "40%" }}
                       >
-                        / {goal.book.author}
+                        / {goal.userBook.book.author}
                       </Text>
                     </Group>
                   </Anchor>
@@ -84,12 +113,12 @@ export default function TodaysGoals() {
                   </Text>
                 </div>
                 <Button
-                  color={goal.done ? "gray" : "cyan"}
+                  color={goal.isDone ? "gray" : "cyan"}
                   onClick={() => onToggle(goal)}
-                  aria-pressed={goal.done}
+                  aria-pressed={goal.isDone}
                   flex="none"
                 >
-                  {goal.done ? "완료됨 " : "완료"}
+                  {goal.isDone ? "완료됨 " : "완료"}
                 </Button>
               </Group>
             </Card>

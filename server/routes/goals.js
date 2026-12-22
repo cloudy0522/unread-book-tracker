@@ -21,7 +21,7 @@ const router = express.Router();
   }
    */
 router.get("/today", async (req, res) => {
-  const { userId } = req.query;
+  const { userId } = req.query; // 인증 추가되면 바꾸기
   if (typeof userId !== "string")
     return res.status(400).json({ message: "userId는 필수입니다." });
   try {
