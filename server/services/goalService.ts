@@ -74,10 +74,9 @@ export async function getTodayGoals(userId: string) {
       fromPage: g.fromPage,
       toPage: g.toPage,
       isDone: g.isDone,
+      dueDate: g.userBook.dueDate ? g.userBook.dueDate.getTime() : null, // Date를 어떤 형식으로 전송해야 할지 고민이네요
       book: {
         ...g.userBook.book,
-        dueDate: g.userBook.dueDate ? g.userBook.dueDate.getTime() : null,
-        // Date를 어떤 형식으로 전송해야 할지 고민이네요
       },
     })),
   };
